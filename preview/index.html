@@ -812,7 +812,12 @@ function bar(k){
   h+=`<button class="s" type="button" id="gagain">每日一抽${HAP}</button>`;
   const b=$('gbar');b.innerHTML=h;b.style.setProperty('--sbtn',d.v['--main']);b.classList.add('on');
   $('gshare').onclick=()=>shareFortune(k);prepShare(k);
-  $('gshop').onclick=()=>{copyCode();setTimeout(()=>{goTop(shopURL(k))},700);track('fortune_shop_click',{fortune:k})};
+  $('gshop').onclick=()=>{copyCode();track('fortune_shop_click',{fortune:k});
+    // 嵌在 Shopline 分頁裡：請外層捲到下方牡丹商品（像裝扮老公公）；外層沒回應（舊版語法元件／別處嵌入）才整頁跳商品頁
+    if(window.top!==window.self){let ok=false;const on=e=>{if((e.data||{}).cdfortune==='ack'){ok=true;removeEventListener('message',on)}};
+      addEventListener('message',on);try{parent.postMessage({cdfortune:'products'},'*')}catch(e){}
+      setTimeout(()=>{if(!ok){removeEventListener('message',on);goTop(shopURL(k))}},900);return}
+    setTimeout(()=>{goTop(shopURL(k))},700)};
   $('gagain').onclick=()=>{if(TEST)location.reload();else dailyCard()};
 }
 // ---------- 分享（籤圖＋文字＋連結；圖裡折扣碼已遮起來） ----------
