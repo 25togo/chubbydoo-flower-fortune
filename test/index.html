@@ -702,7 +702,15 @@ const SRC=(function(){const q=new URLSearchParams(location.search),k='chubbydoo_
 function shopURL(k){const u=new URL('https://www.beafoo.com/products/peony-bouquet-soft-cookiesx5');
   u.searchParams.set('utm_source',SRC.s);u.searchParams.set('utm_medium',SRC.m);u.searchParams.set('utm_campaign',CAMP);
   if(SRC.c)u.searchParams.set('utm_content',SRC.c);u.searchParams.set('utm_term',k);if(SRC.f)u.searchParams.set('fbclid',SRC.f);return u.toString()}
-function track(n,p){try{if(window.gtag)gtag('event',n,p||{})}catch(e){}}
+// GA：只有正式版有載 gtag（測試／預覽版不記）。嵌在官網分頁裡時，iPhone／IG 內建瀏覽器會擋框框裡的 GA cookie，
+// 事件一筆都記不到（12/7～12/8 實際發生）→ 改丟給外層官網頁代記（像裝扮老公公）；單獨開遊戲網址才自己記
+const IN_FRAME=(()=>{try{return window.top!==window.self}catch(e){return true}})();
+function track(n,p){try{if(!window.gtag)return;const d=Object.assign({src:SRC.s},p||{});
+  if(IN_FRAME){parent.postMessage({cdfortune:'ev',n,p:d},'*');return}
+  gtag('event',n,d)}catch(e){}}
+// 單獨開遊戲網址（朋友分享連結、QR code）時自己數今天第幾抽；在官網分頁裡由外層官網數（框框裡的紀錄會被清掉）
+function countDraw(){try{const k='chubbydoo_ff_draws',o=JSON.parse(localStorage.getItem(k)||'null');
+  const n=o&&o.d===today?o.n+1:1;localStorage.setItem(k,JSON.stringify({d:today,n}));return n}catch(e){return 1}}
 // 折扣碼打亂存放（原始碼裡看不到明碼）：花王 7 折 g、牡丹 85 折 p、其他 95 折 n
 const CPX={n:'KF1NUSBOMyc=',p:'My8/IDIxITY=',g:'Nz5NUVQ7KSM='};
 function cpCode(k){const b=atob(CPX[couponOf(k).tier]),x='chubbydoo';let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^x.charCodeAt(i%x.length));return o}
@@ -934,6 +942,10 @@ async function start(){
 function drop(){
   state='dropped';
   result=pick();if(!TEST)save(result);track('fortune_draw',{fortune:result});
+  // 抽到哪一級另外記成事件名稱（GA 不用另設自訂維度就查得到）：花王 7 折／牡丹 85 折
+  if(result==='grand')track('fortune_grand');else if(result==='peony')track('fortune_peony');
+  // 同一天第 2 抽以上 → fortune_redraw（看有多少人在重抽）
+  if(!IN_FRAME&&countDraw()>=2)track('fortune_redraw');
   const d=FORTUNES[result];
   box.classList.remove('jig');box.innerHTML=boxSVG(0);box.classList.add('away');
   SFX.drop();
