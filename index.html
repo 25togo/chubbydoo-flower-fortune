@@ -736,8 +736,8 @@ const pw='搖一搖抽花籤好運來'.split('');$('gpills').innerHTML=pw.map((c
 const hash=location.hash.slice(1);
 const MODE='live';           // live＝正式版（活動期間、每天一次）；test＝測試版（無限重抽、#grand 必中花王）
 const TEST=MODE==='test';
-// 不鎖開始時間（上線即可抽）；只鎖結束：12/24（四）23:59 台北時間
-const EV_END=Date.parse('2026-12-25T00:00:00+08:00');
+// 不鎖開始時間（上線即可抽）；只鎖結束：1/15（五）23:59 台北時間（12/29 從 12/24 延長）
+const EV_END=Date.parse('2027-01-16T00:00:00+08:00');
 const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
 const SKEY='chubbydoo_flower_fortune_2027';
 // 被嵌在 Shopline 分頁（iframe）裡時，跳官網要換掉整頁，不要在框裡開
@@ -846,7 +846,7 @@ function shareFortune(k){
 // ---------- 每日一抽（正式版：今天抽過了 → 提醒明天再來＋倒數） ----------
 let cdT=null;
 function dailyCard(){
-  const m=$('gmodal'),last=today>='2026-12-31';
+  const m=$('gmodal'),last=today>='2027-01-15';
   $('gmt').textContent=last?'謝謝你來抽籤':'今天的好運抽走囉';
   $('gmp').innerHTML=last?'今天是活動最後一天<br>祝你 2027 天天都是上上籤！':'每天都能抽一支新的花籤<br>明天再來，看看好運換成哪朵花';
   const cd=$('gmcd');clearInterval(cdT);cd.style.display=last?'none':'';
